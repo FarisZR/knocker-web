@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url'
 
 // Analytics snippet to insert
 const SNIPPET =
-	'<script defer data-domain="knocker.fariszr.com" src="https://pa.fariszr.com/js/pls.js"></script>'
+	'<script defer src="https://ry.fariszr.com/api/script.js" data-site-id="3"></script>'
 
 function main() {
 	const target =
