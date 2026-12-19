@@ -33,7 +33,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build
-        run: pnpm build
+        run: pnpm build ${{ github.repository == 'FarisZR/knocker-web' && '--mode site' || '' }}
 
       - name: Insert analytics snippet into generated HTML
         # This runs only in the Actions deployment (the workflow). It is idempotent.

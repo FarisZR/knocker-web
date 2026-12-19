@@ -14,21 +14,23 @@ const widths = [360, 1280]
 
 it.each(widths)('renders knocker form with %o viewport', async width => {
 	window.happyDOM?.setViewport({width, height: 720})
-	render(<App />, {route: '/'})
-
-	// Check for logos (we have two - one for light and one for dark mode)
-	expect(screen.getAllByAltText('Knocker Web')).toHaveLength(2)
+	const {user} = render(<App />, {route: '/'})
+	await user.click(screen.getByRole('button', {name: 'Settings'}))
+	expect(screen.getByAltText('Knocker Web')).toBeInTheDocument()
 	expect(screen.getByLabelText(/endpoint url/i)).toBeInTheDocument()
 	expect(screen.getByLabelText(/token/i)).toBeInTheDocument()
-	expect(screen.getByRole('button', {name: /knock/i})).toBeInTheDocument()
+	expect(
+		screen.getByRole('button', {name: /save and knock/i})
+	).toBeInTheDocument()
 })
 
 it('performs successful knock', async () => {
 	const {user} = render(<App />)
+	await user.click(screen.getByRole('button', {name: 'Settings'}))
 
 	await user.type(screen.getByLabelText(/endpoint url/i), 'https://example.com')
 	await user.type(screen.getByLabelText(/token/i), 'test-token-123')
-	await user.click(screen.getByRole('button', {name: /knock/i}))
+	await user.click(screen.getByRole('button', {name: /save and knock/i}))
 
 	await waitFor(() => {
 		expect(screen.getByText(/success/i)).toBeInTheDocument()
@@ -44,26 +46,37 @@ it('handles knock error', async () => {
 	)
 
 	const {user} = render(<App />)
+	await user.click(screen.getByRole('button', {name: 'Settings'}))
 
 	await user.type(screen.getByLabelText(/endpoint url/i), 'https://example.com')
 	await user.type(screen.getByLabelText(/token/i), 'bad-token')
-	await user.click(screen.getByRole('button', {name: /knock/i}))
+	await user.click(screen.getByRole('button', {name: /save and knock/i}))
 
 	await waitFor(() => {
 		expect(screen.getByText(/invalid api key/i)).toBeInTheDocument()
 	})
 })
 
-it('shows loading state in suspense', () => {
+it('renders the client header', () => {
 	render(<App />)
-
-	// The app should render immediately with the logo (2 versions for light/dark)
-	expect(screen.getAllByAltText('Knocker Web')).toHaveLength(2)
+	expect(screen.getByAltText('Knocker Web')).toBeInTheDocument()
 })
 
-it('renders on nested paths when hosted in a subdirectory', () => {
-	render(<App />, {route: '/knocker-web/pr-preview/pr-1/'})
+it('renders on nested paths when hosted in a subdirectory', async () => {
+	const {user} = render(<App />, {route: '/knocker-web/pr-preview/pr-1/'})
+	await user.click(screen.getByRole('button', {name: 'Settings'}))
 
-	expect(screen.getAllByAltText('Knocker Web')).toHaveLength(2)
+	expect(screen.getByAltText('Knocker Web')).toBeInTheDocument()
 	expect(screen.getByLabelText(/endpoint url/i)).toBeInTheDocument()
+})
+
+it('remembers the selected client theme', async () => {
+	const {user, unmount} = render(<App />)
+	await user.click(screen.getByRole('button', {name: 'Light theme'}))
+	unmount()
+	render(<App />)
+	const theme = screen.getByRole('button', {name: 'Light theme'})
+	expect(theme).toHaveAttribute('aria-pressed', 'true')
+	await user.click(theme)
+	expect(theme).toHaveAttribute('aria-pressed', 'false')
 })

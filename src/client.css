@@ -1,0 +1,363 @@
+.client {
+	--accent: #ffe568;
+	--rgb: 255, 222, 90;
+	position: relative;
+	display: grid;
+	place-items: center;
+	min-height: 100svh;
+	padding: 106px 0 98px;
+	font:
+		16px Inter,
+		sans-serif;
+	color: #f8f4e8;
+	background:
+		radial-gradient(ellipse at center, rgba(var(--rgb), 0.056), transparent 62%),
+		#12110c;
+	border-bottom: 1px solid #343125;
+}
+.client .active {
+	--accent: #92dfb5;
+	--rgb: 124, 233, 175;
+}
+.client header,
+.profile,
+.result,
+.meta,
+.down {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.client header {
+	position: absolute;
+	top: 28px;
+	justify-content: space-between;
+	width: min(1080px, 88%);
+}
+.client header img {
+	width: 148px;
+}
+
+.meta,
+.host,
+.down {
+	font:
+		13px ui-monospace,
+		monospace;
+	color: #b9b3a5;
+}
+.client button {
+	cursor: pointer;
+}
+.gear {
+	padding: 12px;
+	background: #29271e;
+	border-radius: 50%;
+}
+.gear svg {
+	width: 22px;
+}
+.console {
+	width: 100%;
+	text-align: center;
+}
+.profile {
+	gap: 8px;
+	margin: auto;
+	font-size: 26px;
+	font-weight: 600;
+	letter-spacing: -0.05em;
+}
+.host {
+	margin-top: 7px;
+}
+.dial {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: min(82vw, 41svh, 370px);
+	min-width: 225px;
+	aspect-ratio: 1;
+	margin: 30px auto;
+	color: var(--accent);
+	border-radius: 50%;
+}
+.dial:before {
+	position: absolute;
+	inset: 1%;
+	content: "";
+	background: repeating-conic-gradient(
+		currentColor 0deg 0.7deg,
+		transparent 0.7deg 15deg
+	);
+	border-radius: 50%;
+	mask: radial-gradient(closest-side, transparent 89%, black 90%);
+}
+.dial:after {
+	position: absolute;
+	inset: 1%;
+	content: "";
+	background: repeating-conic-gradient(
+		currentColor 0deg 0.6deg,
+		transparent 0.6deg 3deg
+	);
+	border-radius: 50%;
+	opacity: 0.28;
+	mask: radial-gradient(closest-side, transparent 95%, black 96%);
+}
+.core {
+	display: grid;
+	gap: 6px;
+	align-content: center;
+	justify-items: center;
+	width: 68%;
+	aspect-ratio: 1;
+	color: #221e0d;
+	background: var(--accent);
+	border-radius: 50%;
+	box-shadow:
+		0 0 0 12px rgba(var(--rgb), 0.055),
+		0 0 0 13px rgba(var(--rgb), 0.12),
+		0 0 68px rgba(var(--rgb), 0.08);
+	transition:
+		transform 0.22s,
+		background 0.32s;
+}
+.core b {
+	font-size: clamp(24px, 3.8svh, 34px);
+	font-weight: 650;
+	letter-spacing: -0.055em;
+}
+.dial:hover .core {
+	transform: scale(1.035);
+}
+.dial:active .core {
+	transform: scale(0.94);
+}
+.result {
+	gap: 9px;
+	font-size: 18px;
+	font-weight: 550;
+	letter-spacing: -0.03em;
+}
+.result:before {
+	width: 8px;
+	height: 8px;
+	content: "";
+	background: var(--accent);
+	border-radius: 50%;
+}
+.meta {
+	flex-wrap: wrap;
+	gap: 12px;
+	width: 90%;
+	margin: 12px auto 0;
+	overflow-wrap: anywhere;
+}
+.down {
+	position: absolute;
+	bottom: 28px;
+	gap: 8px;
+	padding: 8px;
+}
+.down:hover,
+.gear:hover,
+.profile:hover {
+	color: var(--accent);
+}
+.settings {
+	width: min(420px, 94%);
+	max-height: 94svh;
+	padding: 28px;
+	margin: auto;
+	color: #faf6eb;
+	background: #201e16;
+	border: 1px solid #413d2d;
+	border-radius: 30px;
+}
+.settings::backdrop {
+	background: #050401b8;
+	backdrop-filter: blur(8px);
+}
+.settings h2 {
+	font-size: 26px;
+	font-weight: 600;
+	letter-spacing: -0.045em;
+}
+.settings p {
+	margin: 6px 0 20px;
+	font-size: 14px;
+	color: #c6bead;
+}
+.settings label {
+	display: block;
+	margin: 14px 0;
+	font-size: 14px;
+}
+.settings input:not([type="checkbox"]),
+.settings select {
+	display: block;
+	width: 100%;
+	padding: 11px;
+	margin-top: 6px;
+	font-size: 16px;
+	color: #fff;
+	background: #14130e;
+	border: 1px solid #4a4638;
+	border-radius: 12px;
+}
+.prefs div {
+	display: flex;
+	gap: 10px;
+	justify-content: end;
+	margin-top: 20px;
+}
+.prefs button {
+	padding: 12px 24px;
+	font-weight: 600;
+	border-radius: 36px;
+}
+.save {
+	color: #211d0a;
+	background: #ffe568;
+}
+@media (max-width: 550px) {
+	.client header img {
+		width: 112px;
+	}
+
+	.client header {
+		top: 22px;
+	}
+	.gear {
+		padding: 10px;
+	}
+	.dial {
+		margin: 28px auto;
+	}
+}
+
+.console {
+	max-width: min(94vw, 520px);
+	overflow-wrap: anywhere;
+}
+.client button:disabled {
+	cursor: wait;
+	opacity: 0.7;
+}
+.client [role="alert"] {
+	max-width: 38ch;
+	margin: 14px auto;
+	color: #ffb4a9;
+}
+.client .warning {
+	margin: 12px auto;
+	font-size: 14px;
+	color: #ffe568;
+}
+.client .expiry {
+	margin: 10px auto;
+	font-size: 13px;
+	color: #c9c4b8;
+}
+.client .auto {
+	display: inline-flex;
+	gap: 10px;
+	align-items: center;
+	margin-top: 10px;
+	font-size: 14px;
+}
+.settings input {
+	color-scheme: dark;
+}
+.client :focus-visible {
+	outline: 2px solid #ffe568;
+	outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+	.core {
+		transition: none;
+	}
+}
+.check {
+	display: block;
+	padding: 6px;
+	margin: 14px auto 0;
+	font-size: 14px;
+	color: var(--accent);
+}
+
+.tools {
+	display: flex;
+	gap: 10px;
+}
+.client.light {
+	color: #262313;
+	background: #fbfaf4;
+}
+.light .gear {
+	background: #efebda;
+}
+.light .host,
+.light .meta,
+.light .down,
+.light .expiry {
+	color: #615e51;
+}
+.light .dial,
+.light .warning,
+.light .check,
+.light .profile:hover,
+.light .gear:hover {
+	color: #846400;
+}
+.light .active .dial {
+	color: #237049;
+}
+.light .settings {
+	color: #242113;
+	background: #fffdf6;
+}
+.light .settings p {
+	color: #615e51;
+}
+.light .settings input:not([type="checkbox"]),
+.light .settings select {
+	color: #242113;
+	color-scheme: light;
+	background: white;
+	border-color: #aea997;
+}
+.light :focus-visible {
+	outline-color: #846400;
+}
+.auto input {
+	position: relative;
+	width: 38px;
+	height: 24px;
+	appearance: none;
+	cursor: pointer;
+	border: 1px solid currentColor;
+	border-radius: 20px;
+}
+.auto input:before {
+	position: absolute;
+	inset: 3px auto auto 3px;
+	width: 16px;
+	height: 16px;
+	content: "";
+	background: currentColor;
+	border-radius: 100%;
+}
+.auto input:checked {
+	color: #272314;
+	background: #ffe568;
+}
+.auto input:checked:before {
+	transform: translateX(14px);
+}
+@media (max-width: 420px) {
+	.prefs button {
+		padding: 12px 14px;
+	}
+}

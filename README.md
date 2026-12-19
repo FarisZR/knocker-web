@@ -2,31 +2,19 @@
 
 ![Test workflow](https://github.com/FarisZR/knocker-web/actions/workflows/test.yml/badge.svg) [![License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/FarisZR/knocker-web/blob/main/LICENSE)
 
+Knocker Web is a browser client for [Knocker](https://github.com/FarisZR/knocker). Send an authenticated HTTP knock to grant temporary IP access through firewalld or a reverse proxy.
+
 ![Knocker Web](public/screenshot.png)
-
-
-A client-side web application for interacting with [Knocker](https://github.com/FarisZR/knocker), a token-based IP whitelisting solution.
-
-## About
-
-Knocker Web provides a user-friendly interface for managing IP whitelisting through the Knocker API. It features:
-
-- **Client-side operation**: No backend required, all processing happens in your browser
-- **Session persistence**: Your settings are saved for convenience (in browser session storage)
-- **Auto-knock**: Automatically whitelist your IP on page load
-- **Dark mode support**: Elegant UI with light and dark themes
-- **TTL management**: Configure Time-To-Live for whitelist entries with warnings when capped
-- **Remote whitelisting**: Support for whitelisting specific IP/CIDR ranges (requires admin token)
 
 ## Tech Stack
 
-- [Vite 6](https://vitejs.dev) with [React 19](https://reactjs.org), [TypeScript 5](https://www.typescriptlang.org) and [absolute imports](https://github.com/aleclarson/vite-tsconfig-paths).
+- [Vite 7](https://vitejs.dev) with [React 19](https://reactjs.org), [TypeScript 5](https://www.typescriptlang.org) and [absolute imports](https://github.com/aleclarson/vite-tsconfig-paths).
 - [Tailwind CSS v4](https://tailwindcss.com) for styling with custom accent color (#fde562).
 - [TanStack Query](https://tanstack.com/query) for API state management.
 - [Valibot](https://valibot.dev) for runtime type validation.
 - [Biome V2](https://next.biomejs.dev) for linting, formatting and automatic import sorting.
 - Comprehensive testing with [Vitest 3](https://vitest.dev/), [Testing Library 16](https://testing-library.com/), and [MSW](https://mswjs.io).
-- E2E tests with [Playwright 1.52](https://playwright.dev).
+- E2E tests with [Playwright](https://playwright.dev).
 
 ## Getting started
 
@@ -38,22 +26,25 @@ cd knocker-web
 pnpm install
 ```
 
+## Self-hosting
+
+Run `pnpm build` and serve `dist/` over HTTPS. This is the client-only build. Set the server's `cors.allowed_origin` to the origin serving the client. Run `pnpm preview` to try the built files locally. Development mode uses a mock API.
+
+The project homepage and PR previews use `pnpm build --mode site`. This adds the static discovery page, public canonical URL and sitemap. Installed standalone windows hide the discovery section.
+
 ## Usage
 
-1. **Start the preview server**:
-   ```bash
-   pnpm preview
-   ```
+1. Select **Set up a server** or press the dial. Enter a base URL or a URL ending in `/knock` and an API token.
+2. Optionally enter a TTL in seconds or an IP/CIDR. Remote grants require permission on the key.
+3. Choose **Save and knock**. The dial shows the granted duration and warns when the server caps your request. Press **Renew** to extend an active grant.
 
-2. **Enter your Knocker details**:
-   - Knocker Endpoint URL (e.g., `https://knocker.example.com`)
-   - API Token
-   - (Optional) TTL in seconds
-   - (Optional) IP/CIDR to whitelist
+The browser remembers the last successful connection, including its token, in the existing persistent cookie. Use a trusted device and origin. Clear site data to remove credentials. Other servers used in the same open page are available in Settings until you reload.
 
-3. **Click "Knock"** to whitelist your IP
+### Knocker v2
 
-Your settings will be saved in the browser session. To enable auto-knock on page load, enable the "Auto-knock on page load" switch in the UI — the preference is stored in a cookie so it persists across visits to the site root.
+Route `GET /status` alongside `POST /knock` and allow CORS preflights for both. With auto-knock off, a saved connection checks the current IP on load without extending access. **Check current IP** refreshes that status. It covers dynamic grants only. Remote IP/CIDR targets skip this check.
+
+**Auto-knock on page load** sends one knock instead. Older servers without status support still accept manual and automatic knocks. Failed requests, including HTTP 429 responses, require a manual retry.
 
 ## Scripts
 
