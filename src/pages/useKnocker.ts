@@ -9,13 +9,12 @@ import {
 	saveSession
 } from '@/utils/sessionStorage'
 
-async function requestAccess({
-	session,
-	action
-}: {
+interface AccessRequest {
 	session: KnockerSession
 	action: 'knock' | 'status'
-}) {
+}
+
+async function requestAccess({session, action}: AccessRequest) {
 	try {
 		if (action === 'status')
 			return await checkStatus(session.endpoint, session.token)
@@ -34,14 +33,50 @@ async function requestAccess({
 	}
 }
 
+export interface Observation {
+	session: KnockerSession
+	data: Awaited<ReturnType<typeof requestAccess>>
+	deadline: number
+	duration: number
+	checked: boolean
+}
+
+function observe(
+	previous: Observation | undefined,
+	{session, action}: AccessRequest,
+	data: Observation['data'],
+	receivedAt: number
+): Observation {
+	// The server clock may differ from the browser's. Count down its remaining TTL.
+	const deadline =
+		data.expires_at === null ? 0 : receivedAt + data.expires_in_seconds * 1000
+
+	const checked = action === 'status'
+	const sameGrant =
+		checked &&
+		previous?.session === session &&
+		previous.data.expires_at === data.expires_at &&
+		previous.data.whitelisted_entry === data.whitelisted_entry
+	return {
+		session,
+		data,
+		deadline,
+		checked,
+		duration: sameGrant ? previous.duration : data.expires_in_seconds
+	}
+}
 export function useKnocker() {
+	const [last, setLast] = useState<Observation>()
 	const [initial] = useState(loadSession)
 	const [profiles, setProfiles] = useState(initial ? [initial] : [])
 
 	const [automatic, setAutomatic] = useState(getAutoKnock)
-	const {mutate, data, error, isPending, variables} = useMutation({
+	const {mutate, error, isPending, variables} = useMutation({
 		mutationFn: requestAccess,
-		onSuccess: (_, {session, action}) => {
+		onSuccess: (data, request) => {
+			const {session, action} = request
+			const receivedAt = Date.now()
+			setLast(previous => observe(previous, request, data, receivedAt))
 			if (action === 'status') return
 			saveSession(session)
 			setProfiles(previous => [
@@ -51,6 +86,8 @@ export function useKnocker() {
 		}
 	})
 	const current = variables?.session ?? initial
+	// A pending request must not clear the last confirmed grant or carry it to a different profile.
+	const observation = last?.session === current ? last : undefined
 	const checking = variables?.action === 'status'
 	// Wait for StrictMode to finish mounting. Do not retry on errors or setting changes.
 	useEffect(() => {
@@ -71,7 +108,7 @@ export function useKnocker() {
 		automatic,
 		toggle,
 		mutate,
-		data,
+		observation,
 		error,
 		isPending,
 		checking

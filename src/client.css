@@ -106,6 +106,7 @@
 	mask: radial-gradient(closest-side, transparent 95%, black 96%);
 }
 .core {
+	position: relative;
 	display: grid;
 	gap: 6px;
 	align-content: center;
@@ -120,7 +121,7 @@
 		0 0 0 13px rgba(var(--rgb), 0.12),
 		0 0 68px rgba(var(--rgb), 0.08);
 	transition:
-		transform 0.22s,
+		transform 160ms ease-out,
 		background 0.32s;
 }
 .core b {
@@ -128,11 +129,124 @@
 	font-weight: 650;
 	letter-spacing: -0.055em;
 }
-.dial:hover .core {
-	transform: scale(1.035);
+.dial {
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
 }
-.dial:active .core {
-	transform: scale(0.94);
+.client .dial:disabled {
+	opacity: 1;
+}
+.dial[aria-busy="true"] b {
+	font-size: clamp(18px, 5vw, 26px);
+}
+.dial-spinner {
+	width: 42px;
+	height: 42px;
+	margin: 3px;
+	border: 4px solid #211e0d40;
+	border-top-color: currentColor;
+	border-right-color: currentColor;
+	border-radius: 50%;
+}
+.grant-ring {
+	position: absolute;
+	width: 85%;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	transform: rotate(-90deg);
+}
+.dial:active:enabled .core {
+	filter: brightness(0.88);
+	transition: none;
+}
+.dial[data-failed="true"] .core {
+	box-shadow: 0 0 0 5px #fa927a;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.dial:active:enabled .core {
+		transform: scale(0.9);
+	}
+	.dial[aria-busy="true"] .core {
+		animation: knock-release 320ms ease-out;
+	}
+	.dial-spinner {
+		animation: knock-spin 720ms linear infinite;
+	}
+	.dial[aria-busy="true"]::after {
+		background: conic-gradient(transparent 50%, currentColor);
+		opacity: 1;
+		animation: knock-spin 1.15s linear infinite;
+	}
+	.grant-ring circle {
+		transition: stroke-dashoffset 1s linear;
+	}
+	.dial-check {
+		stroke-dasharray: 1;
+		animation: knock-confirm 230ms ease-out;
+	}
+	.active .dial[aria-busy="false"][data-failed="false"] .core::after {
+		position: absolute;
+		inset: 0;
+		content: "";
+		border: 3px solid var(--accent);
+		border-radius: inherit;
+		animation: knock-ripple 480ms ease-out both;
+	}
+	.dial[data-failed="true"] .core {
+		animation: knock-error 230ms ease-out;
+	}
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+	.dial:hover:enabled .core {
+		transform: scale(1.025);
+	}
+	.dial:active:enabled .core {
+		transform: scale(0.9);
+	}
+}
+@keyframes knock-release {
+	from {
+		transform: scale(0.9);
+	}
+	55% {
+		transform: scale(1.035);
+	}
+	to {
+		transform: scale(1);
+	}
+}
+@keyframes knock-spin {
+	to {
+		transform: rotate(1turn);
+	}
+}
+@keyframes knock-confirm {
+	from {
+		stroke-dashoffset: 1;
+	}
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+@keyframes knock-ripple {
+	from {
+		transform: scale(0.97);
+		opacity: 0.9;
+	}
+	to {
+		transform: scale(1.44);
+		opacity: 0;
+	}
+}
+@keyframes knock-error {
+	25% {
+		transform: translateX(-5px);
+	}
+	65% {
+		transform: translateX(4px);
+	}
 }
 .result {
 	gap: 9px;
@@ -360,4 +474,10 @@
 	.prefs button {
 		padding: 12px 14px;
 	}
+}
+
+/* Anchor the dial while the response details and alerts change height. */
+.client:has(.check, .auto) {
+	align-items: start;
+	padding-top: max(96px, calc(50svh - min(41vw, 20.5svh, 185px) - 138px));
 }

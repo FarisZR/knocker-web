@@ -1,15 +1,14 @@
 import {useEffect, useState} from 'react'
-import type {checkStatus} from '@/api/knocker'
+import type {Observation} from '@/pages/useKnocker'
 
 interface DialProps {
+	observation: Observation | undefined
 	checking: boolean
-	result: Awaited<ReturnType<typeof checkStatus>> | undefined
 	pending: boolean
+	failed: boolean
 	onKnock: () => void
 }
-function remaining(expires: number) {
-	return Math.max(0, expires - Math.floor(Date.now() / 1000))
-}
+
 function formatTime(seconds: number) {
 	return [
 		Math.floor(seconds / 3600),
@@ -19,77 +18,128 @@ function formatTime(seconds: number) {
 		.map(unit => String(unit).padStart(2, '0'))
 		.join(':')
 }
-function useCountdown(expires: number) {
-	const [left, setLeft] = useState(() => remaining(expires))
+
+function useCountdown(deadline: number) {
+	const [now, setNow] = useState(Date.now)
 	useEffect(() => {
-		if (!expires) return
+		if (!deadline) return
+		setNow(Date.now())
 		const timer = setInterval(() => {
-			const seconds = remaining(expires)
-			setLeft(seconds)
-			if (!seconds) clearInterval(timer)
+			const time = Date.now()
+			setNow(time)
+			if (time >= deadline) clearInterval(timer)
 		}, 1000)
 		return () => clearInterval(timer)
-	}, [expires])
-	return left
+	}, [deadline])
+	return Math.max(0, Math.ceil((deadline - now) / 1000))
 }
-export function KnockDial({result, pending, onKnock, checking}: DialProps) {
-	const expires = result?.expires_at ?? 0
-	const left = useCountdown(expires)
+
+function dialLabel({pending, checking, failed}: DialProps, active: boolean) {
+	if (pending) {
+		if (checking) return 'Checking'
+		return active ? 'Renewing' : 'Knocking'
+	}
+	if (failed && !checking) return 'Retry'
+	return active ? 'Renew' : 'Knock'
+}
+
+function accessLabel(
+	{observation, pending, checking, failed}: DialProps,
+	active: boolean
+) {
+	if (pending)
+		return checking ? 'Checking current IP…' : 'Waiting for the server…'
+	if (failed)
+		return active ? 'Previous grant · last known status' : 'Request failed'
+	if (active)
+		return observation?.checked ? 'Access active' : 'Success! Access granted'
+	if (observation?.data.expires_at) return 'Access expired'
+	return observation ? 'No active grant' : 'Ready to knock'
+}
+
+function DialIcon({pending, active}: {pending: boolean; active: boolean}) {
+	if (pending) return <span aria-hidden='true' className='dial-spinner' />
+	return (
+		<svg
+			aria-hidden='true'
+			fill='currentColor'
+			height='48'
+			viewBox='0 0 24 24'
+			width='48'
+		>
+			{active ? (
+				<path
+					className='dial-check'
+					d='M4 12l5 5L20 6'
+					fill='none'
+					pathLength='1'
+					stroke='currentColor'
+					strokeLinecap='round'
+					strokeLinejoin='round'
+					strokeWidth='2.6'
+				/>
+			) : (
+				<path d='M14 1 4 14h7l-1 9 10-13h-7z' />
+			)}
+		</svg>
+	)
+}
+
+export function KnockDial(props: DialProps) {
+	const {observation, pending, onKnock, failed} = props
+	const left = useCountdown(observation?.deadline ?? 0)
 	const active = left > 0
-	const status = accessLabel(result, pending, checking, active)
 	return (
 		<div className={active ? 'active' : ''}>
 			<button
+				aria-busy={pending}
 				className='dial'
+				data-failed={failed}
 				disabled={pending}
 				onClick={onKnock}
 				type='button'
 			>
-				<span className='core'>
-					<svg
-						aria-hidden='true'
-						fill='currentColor'
-						height='48'
-						viewBox='0 0 24 24'
-						width='48'
-					>
-						<path d='M14 1 4 14h7l-1 9 10-13h-7z' />
+				{observation && active && (
+					<svg aria-hidden='true' className='grant-ring' viewBox='0 0 100 100'>
+						<circle
+							cx='50'
+							cy='50'
+							pathLength='1'
+							r='48'
+							strokeDasharray='1'
+							strokeDashoffset={1 - Math.min(1, left / observation.duration)}
+						/>
 					</svg>
-					<b>{active ? 'Renew' : 'Knock'}</b>
+				)}
+				<span className='core'>
+					<DialIcon active={active} pending={pending} />
+					<b>{dialLabel(props, active)}</b>
 				</span>
 			</button>
 			<div aria-live='polite' className='result'>
-				{status}
+				{accessLabel(props, active)}
 			</div>
-			{result && (
+			{observation && (
 				<>
 					<div className='meta'>
-						{result.whitelisted_entry}
-						{expires !== 0 && <span>·</span>}
-						{expires !== 0 && <span>{formatTime(left)} left</span>}
+						{observation.data.whitelisted_entry}
+						{observation.data.expires_at !== null && (
+							<>
+								<span>·</span>
+								<span>{formatTime(left)} left</span>
+							</>
+						)}
 					</div>
-					{expires !== 0 && (
+					{observation.data.expires_at !== null && (
 						<p className='expiry'>
-							{!checking && (
-								<>Granted for {result.expires_in_seconds} seconds · </>
+							{!observation.checked && (
+								<>Granted for {observation.duration} seconds · </>
 							)}
-							Expires at {new Date(expires * 1000).toLocaleString()}
+							Expires at {new Date(observation.deadline).toLocaleString()}
 						</p>
 					)}
 				</>
 			)}
 		</div>
 	)
-}
-
-function accessLabel(
-	result: DialProps['result'],
-	pending: boolean,
-	checking: boolean,
-	active: boolean
-) {
-	if (pending) return checking ? 'Checking access…' : 'Requesting access…'
-	if (active) return checking ? 'Access active' : 'Success! Access granted'
-	if (result?.expires_at) return 'Access expired'
-	return result ? 'No active grant' : 'Ready to knock'
 }

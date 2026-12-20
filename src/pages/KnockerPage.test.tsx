@@ -307,3 +307,58 @@ it('allows a manual knock if status is unavailable on an older server', async ()
 	await user.click(screen.getByRole('button', {name: 'Knock'}))
 	expect(await screen.findByText(/success/i)).toBeVisible()
 })
+
+it('keeps the confirmed countdown through a slow renewal and failure', async () => {
+	saveSession(saved)
+	let release = () => {}
+	const waiting = new Promise<void>(resolve => {
+		release = resolve
+	})
+	server.use(
+		http.get('*/status', () =>
+			HttpResponse.json({
+				ip_address: '203.0.113.12',
+				whitelisted: true,
+				expires_at: 1000,
+				expires_in_seconds: 240
+			})
+		),
+		http.post('*/knock', async () => {
+			await waiting
+			return new HttpResponse(null, {status: 429})
+		})
+	)
+	const {user} = render(<KnockerPage />)
+	await user.click(await screen.findByRole('button', {name: 'Renew'}))
+	const busy = await screen.findByRole('button', {name: 'Renewing'})
+	expect(busy).toBeDisabled()
+	expect(busy).toHaveAttribute('aria-busy', 'true')
+	expect(screen.getByText(/203\.0\.113\.12/)).toBeVisible()
+	expect(screen.getByText(/left$/)).toBeVisible()
+	release()
+	expect(await screen.findByText(/previous grant/i)).toBeVisible()
+	expect(screen.getByRole('button', {name: 'Retry'})).toBeEnabled()
+})
+
+it('distinguishes a pending status check from a knock', async () => {
+	saveSession(saved)
+	let release = () => {}
+	const waiting = new Promise<void>(resolve => {
+		release = resolve
+	})
+	server.use(
+		http.get('*/status', async () => {
+			await waiting
+			return HttpResponse.json({
+				ip_address: '203.0.113.12',
+				whitelisted: false,
+				expires_at: null,
+				expires_in_seconds: 0
+			})
+		})
+	)
+	render(<KnockerPage />)
+	expect(await screen.findByRole('button', {name: 'Checking'})).toBeDisabled()
+	release()
+	expect(await screen.findByText('No active grant')).toBeVisible()
+})

@@ -13,7 +13,7 @@ export function KnockerPage() {
 		automatic,
 		toggle,
 		mutate,
-		data,
+		observation,
 		error,
 		isPending,
 		checking
@@ -37,6 +37,7 @@ export function KnockerPage() {
 		if (current) submit(current)
 		else openSettings()
 	}
+	const data = observation?.data
 	const requested = current?.ttl
 	return (
 		<div className={light ? 'client light' : 'client'}>
@@ -70,13 +71,13 @@ export function KnockerPage() {
 				</div>
 				<KnockDial
 					checking={checking}
-					key={data?.expires_at}
+					failed={Boolean(error)}
+					observation={observation}
 					onKnock={dial}
 					pending={isPending}
-					result={data}
 				/>
 				{error && <p role='alert'>Error: {error.message}</p>}
-				{!checking &&
+				{!observation?.checked &&
 					data &&
 					requested &&
 					data.expires_in_seconds < requested && (
