@@ -33,7 +33,7 @@ jobs:
 
       - name: Build
         if: github.event.action != 'closed'
-        run: pnpm build
+        run: pnpm build ${{ github.repository == 'FarisZR/knocker-web' && '--mode site' || '' }}
 
       - name: Deploy preview
         uses: rossjrw/pr-preview-action@v1
