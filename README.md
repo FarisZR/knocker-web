@@ -30,7 +30,13 @@ pnpm install
 
 Run `pnpm build` and serve `dist/` over HTTPS. This is the client-only build. Set the server's `cors.allowed_origin` to the origin serving the client. Run `pnpm preview` to try the built files locally. Development mode uses a mock API.
 
-The project homepage and PR previews use `pnpm build --mode site`. This adds the static discovery page, public canonical URL and sitemap. Installed standalone windows hide the discovery section.
+### Public website
+
+[Open Knocker Web](https://knocker.fariszr.com/web/) or bookmark `/web/` for direct access. The [homepage](https://knocker.fariszr.com/) lives in [FarisZR/knocker](https://github.com/FarisZR/knocker/tree/main/site). Reading it does not check status or trigger auto-knock. The two pages share a browser origin, so moving to `/web/` preserves saved connections. Existing installed windows that launch at the root are forwarded to the client.
+
+For the combined Pages build, run `bash scripts/build-pages.sh ../knocker/site` with a local checkout of Knocker, Bash and jq. Then use `pnpm preview`. The output contains the homepage at `dist/index.html` and the PWA at `dist/web/`. Relative URLs support PR previews and nested installs.
+
+The upstream Pages workflow fetches the homepage from Knocker's `main` branch on deployment and checks for homepage updates every six hours. For a coordinated preview, push a branch of the same name to both repositories. [Publishing guide](https://github.com/FarisZR/knocker/blob/main/docs/website.md). Forks continue to deploy the client alone.
 
 ## Usage
 
@@ -40,7 +46,7 @@ The project homepage and PR previews use `pnpm build --mode site`. This adds the
 
 Knocker Web remembers your last successful connection, including the API key, in `localStorage`. The browser does not attach it to page requests as a cookie. The client sends the key to your configured Knocker API for knocks and status checks. Scripts running on the client site can read it, so use a trusted device and origin. Clear site data to remove the saved connection. Other servers used in the same open page are available in Settings until you reload.
 
-On the first visit after upgrading, Knocker Web imports the old connection, auto-knock setting and theme, then expires its three cookies. The initial page request can still carry the old cookies before the client runs. A valid local value takes precedence over a stale cookie. If persistent storage is blocked, the client tries tab storage and otherwise keeps the values only for the open page.
+On the first visit to the client after upgrading, Knocker Web imports the old connection, auto-knock setting and theme, then expires its three cookies. Requests to the site can still carry the old cookies until the client first runs. A valid local value takes precedence over a stale cookie. If persistent storage is blocked, the client tries tab storage and otherwise keeps the values only for the open page.
 
 ### Knocker v2
 

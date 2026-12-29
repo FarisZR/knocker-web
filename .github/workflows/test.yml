@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   Test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - uses: actions/checkout@v4
@@ -26,6 +26,12 @@ jobs:
 
       - name: Install dependencies
         run: pnpm i && pnpm playwright install --with-deps
+
+      - name: Build the public site for browser tests
+        if: github.repository == 'FarisZR/knocker-web'
+        run: |
+          bash scripts/build-pages.sh
+          echo 'KNOCKER_PAGES=1' >> "$GITHUB_ENV"
 
       - name: Validate
         run: pnpm biome ci && pnpm test:ci && pnpm test:e2e:ci

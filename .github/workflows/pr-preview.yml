@@ -33,7 +33,12 @@ jobs:
 
       - name: Build
         if: github.event.action != 'closed'
-        run: pnpm build ${{ github.repository == 'FarisZR/knocker-web' && '--mode site' || '' }}
+        run: |
+          if [[ "$GITHUB_REPOSITORY" == FarisZR/knocker-web ]]; then
+            bash scripts/build-pages.sh
+          else
+            pnpm build
+          fi
 
       - name: Deploy preview
         uses: rossjrw/pr-preview-action@v1

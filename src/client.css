@@ -23,7 +23,7 @@
 .profile,
 .result,
 .meta,
-.down {
+.about-link {
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -40,7 +40,7 @@
 
 .meta,
 .host,
-.down {
+.about-link {
 	font:
 		13px ui-monospace,
 		monospace;
@@ -268,13 +268,13 @@
 	margin: 12px auto 0;
 	overflow-wrap: anywhere;
 }
-.down {
+.about-link {
 	position: absolute;
 	bottom: 28px;
 	gap: 8px;
 	padding: 8px;
 }
-.down:hover,
+.about-link:hover,
 .gear:hover,
 .profile:hover {
 	color: var(--accent);
@@ -414,7 +414,7 @@
 }
 .light .host,
 .light .meta,
-.light .down,
+.light .about-link,
 .light .expiry {
 	color: #615e51;
 }

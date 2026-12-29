@@ -115,9 +115,9 @@ export function KnockerPage() {
 					profiles={profiles}
 				/>
 			)}
-			{import.meta.env.MODE === 'site' && (
-				<a className='down' href='#about'>
-					Discover Knocker ↓
+			{import.meta.env.MODE === 'pages' && (
+				<a className='about-link' href='../#about'>
+					<span aria-hidden='true'>←</span> About Knocker
 				</a>
 			)}
 		</div>

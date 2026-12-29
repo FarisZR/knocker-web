@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '23 */6 * * *'
 
 permissions:
   contents: write
@@ -18,6 +20,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name != 'schedule' || github.repository == 'FarisZR/knocker-web'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,15 +36,24 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build
-        run: pnpm build ${{ github.repository == 'FarisZR/knocker-web' && '--mode site' || '' }}
+        id: build
+        run: |
+          if [[ "$GITHUB_REPOSITORY" == FarisZR/knocker-web ]]; then
+            bash scripts/build-pages.sh
+          else
+            pnpm build
+          fi
 
-      - name: Insert analytics snippet into generated HTML
-        # This runs only in the Actions deployment (the workflow). It is idempotent.
+      - name: Add analytics to the public homepage
+        if: github.repository == 'FarisZR/knocker-web' && steps.build.outputs.unchanged != 'true'
         run: node ./scripts/add-analytics.js dist/index.html
 
-      - name: Deploy to github pages 🚀
+      - name: Deploy to GitHub Pages
+        if: steps.build.outputs.unchanged != 'true'
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           folder: dist # The folder the action should deploy.
           force: no
-          clean-exclude: pr-preview
+          clean-exclude: |
+            pr-preview
+            CNAME
