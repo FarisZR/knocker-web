@@ -19,7 +19,7 @@ Knocker Web is a fully client-side web application built with React 19, Vite, an
 - **Visual feedback** - Clear success/error states
 
 ### 3. Session Management
-- **Auto-save inputs** - Form data persists in sessionStorage
+- The last successful connection persists in `localStorage`.
 - **Auto-knock feature** - Optional automatic knock on page load
 - **Query parameter support** - Use `?autoKnock=true` to trigger automatic knock
 
@@ -47,7 +47,7 @@ Knocker Web is a fully client-side web application built with React 19, Vite, an
 ### State Management
 - **TanStack Query 5** - Server state management
 - **React hooks** - Local component state
-- **SessionStorage** - Persistent form state
+- Browser local storage remembers the saved connection, theme and auto-knock preference.
 
 ## Code Organization
 
@@ -174,7 +174,7 @@ pnpm build
 
 ## Security Considerations
 
-1. **No secret storage** - Tokens only in sessionStorage (user-provided)
+1. The saved API token is readable by scripts running on the client origin. Only use trusted sites and devices.
 2. **HTTPS recommended** - For production deployments
 3. **CORS handling** - Relies on Knocker API CORS configuration
 4. **Input validation** - Client-side validation with Valibot

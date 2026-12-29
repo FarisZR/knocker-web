@@ -17,6 +17,7 @@ export default defineConfig({
 	reporter: 'html',
 	retries: process.env.CI ? 2 : 0,
 	testDir: './tests',
+	testIgnore: process.env.KNOCKER_PAGES ? [] : ['**/pages.spec.ts'],
 	use: {
 		baseURL: 'http://localhost:5173',
 		trace: 'on-first-retry'

@@ -33,11 +33,17 @@ jobs:
 
       - name: Build
         if: github.event.action != 'closed'
-        run: pnpm build
+        run: |
+          if [[ "$GITHUB_REPOSITORY" == FarisZR/knocker-web ]]; then
+            bash scripts/build-pages.sh
+          else
+            pnpm build
+          fi
 
       - name: Deploy preview
         uses: rossjrw/pr-preview-action@v1
         with:
           source-dir: ./dist
-          preview-branch: gh-pages
+          preview-branch: ${{ github.repository == 'FarisZR/knocker-web' && 'cloudflare-pages' || 'gh-pages' }}
+          pages-base-url: ${{ github.repository == 'FarisZR/knocker-web' && 'knocker.fariszr.com' || '' }}
           umbrella-dir: pr-preview

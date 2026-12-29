@@ -60,6 +60,20 @@ function calculateTTL(requestedTTL: number | undefined) {
 }
 
 export const handlers = [
+	http.get(
+		'*/status',
+		({request}) =>
+			validateApiKey(request.headers.get('X-Api-Key')) ??
+			HttpResponse.json({
+				// biome-ignore lint/style/useNamingConvention: API field
+				ip_address: '192.168.1.100',
+				whitelisted: false,
+				// biome-ignore lint/style/useNamingConvention: API field
+				expires_at: null,
+				// biome-ignore lint/style/useNamingConvention: API field
+				expires_in_seconds: 0
+			})
+	),
 	http.post('*/knock', async ({request}) => {
 		const apiKey = request.headers.get('X-Api-Key')
 

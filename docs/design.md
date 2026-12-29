@@ -8,7 +8,7 @@ Knocker Web is a client-side web application for interacting with Knocker, a tok
 ### Technology Stack
 - **Framework**: React 19 with Vite
 - **State Management**: TanStack Query for server state
-- **Form Management**: Session Storage for persistence
+- The last successful connection persists in browser local storage.
 - **Testing**: Vitest + Testing Library + MSW for API mocking
 - **Styling**: Tailwind CSS v4
 - **Type Safety**: TypeScript with Valibot for runtime validation
@@ -16,8 +16,8 @@ Knocker Web is a client-side web application for interacting with Knocker, a tok
 ### Key Design Decisions
 
 1. **Client-Side Only**: All logic runs in the browser, no backend required
-2. **Session Persistence**: Form inputs stored in sessionStorage for convenience
-3. **Auto-Knock**: Automatically performs knock on load if session data exists
+2. Save the last successful connection in `localStorage` and keep other profiles in memory.
+3. Only knock on page load when the user has enabled auto-knock.
 4. **TDD Approach**: Tests written before implementation following repository patterns
 
 ## UI/UX Design
@@ -75,16 +75,20 @@ The main interface consists of:
 ### TTL Cap Warning
 When the requested TTL exceeds the token's maximum allowed TTL, the server caps the actual TTL. The response will show a lower `expires_in_seconds` than requested, triggering a warning to the user.
 
-## Session Storage Schema
+## Browser storage
+
+The `knocker_session` entry contains a JSON object with the following fields.
 
 ```typescript
 {
-  "knocker_endpoint": "string",
-  "knocker_token": "string", 
-  "knocker_ttl": "number | null",
-  "knocker_ip": "string | null"
+  endpoint: string
+  token: string
+  ttl: number | null
+  ip: string | null
 }
 ```
+
+The `knocker_auto_knock` and `knocker_theme` entries store `1` or `0` and `light` or `dark` respectively. The client migrates the original root-path cookies on first read and falls back to tab storage when persistent storage is unavailable.
 
 ## Testing Strategy
 
