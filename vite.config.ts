@@ -2,12 +2,21 @@
 
 import {readFileSync} from 'node:fs'
 import path from 'node:path'
+import process from 'node:process'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import {defineConfig} from 'vite'
 
 const clientMetadata =
 	/<!-- client metadata -->[\s\S]*?<!-- end client metadata -->/
+const shareImage = 'knocker-v2.png'
+// The PR preview serves its own image before the homepage is deployed.
+const preview = /^refs\/pull\/(\d+)\/merge$/.exec(
+	process.env.GITHUB_REF ?? ''
+)?.[1]
+const shareBase = preview ? `/pr-preview/pr-${preview}/` : '/'
+const shareUrl = `https://knocker.fariszr.com${shareBase}${shareImage}`
+
 export default defineConfig(({mode}) => ({
 	base: './',
 	plugins: [
@@ -21,7 +30,10 @@ export default defineConfig(({mode}) => ({
 					const fragment = (name: string) =>
 						readFileSync(path.resolve(__dirname, 'site', name), 'utf8')
 					return html
-						.replace(clientMetadata, fragment('head.html'))
+						.replace(
+							clientMetadata,
+							fragment('head.html').replaceAll('{{shareImage}}', shareUrl)
+						)
 						.replace(
 							'<!-- discovery -->',
 							fragment('landing.html') +
@@ -30,11 +42,13 @@ export default defineConfig(({mode}) => ({
 				}
 			},
 			generateBundle() {
-				this.emitFile({
-					type: 'asset',
-					fileName: 'sitemap.xml',
-					source: readFileSync(path.resolve(__dirname, 'site/sitemap.xml'))
-				})
+				for (const fileName of ['sitemap.xml', shareImage]) {
+					this.emitFile({
+						type: 'asset',
+						fileName,
+						source: readFileSync(path.resolve(__dirname, 'site', fileName))
+					})
+				}
 			}
 		}
 	],
