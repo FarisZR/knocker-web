@@ -268,20 +268,27 @@
 				</p>
 			</details>
 			<details id="privacy">
-				<summary><h3>Can I keep my app traffic off Cloudflare?</h3></summary>
+				<summary>
+					<h3>Why use Knocker instead of Cloudflare Tunnel?</h3>
+				</summary>
 				<p>
-					Yes. Your HTTPS connection can end on a server you control. When
-					you upload a photo, your own reverse proxy asks Knocker if your IP
-					is allowed, then forwards the photo to Nextcloud. Knocker doesn’t
-					relay the file. No third party needs to decrypt the upload.
+					Knocker runs on your existing servers. Your firewall or reverse
+					proxy controls which IPs can connect, so you don’t need to change
+					your apps or how you sign in.
 				</p>
 				<p>
-					If you use Cloudflare’s web proxy, Cloudflare terminates HTTPS
-					and can read content that your app hasn’t separately encrypted.
-					Adding Knocker won’t change that route. You can still use
+					Your phone can upload a photo directly to your server over HTTPS.
+					Your reverse proxy checks your IP with Knocker, then forwards
+					the photo to Nextcloud. Knocker never receives the file, and no
+					third party needs to decrypt it.
+				</p>
+				<p>
+					When you publish a web app through Cloudflare Tunnel, Cloudflare’s
+					proxy decrypts and forwards HTTPS requests. If your server is
+					already reachable, you can connect directly and still use
 					<a href="https://developers.cloudflare.com/dns/proxy-status/"
 						>Cloudflare for DNS only</a
-					> and connect directly to your server.
+					>.
 				</p>
 			</details>
 			<details id="knock">
