@@ -2,7 +2,7 @@ import {useState} from 'react'
 import {ClientHeader} from '@/components/ClientHeader'
 import {KnockDial} from '@/components/KnockDial'
 import {ServerSettings} from '@/components/ServerSettings'
-import {getCookie, setCookie} from '@/utils/cookie'
+import {getLightTheme, setLightTheme} from '@/utils/preferences'
 import type {KnockerSession} from '@/utils/sessionStorage'
 import {useKnocker} from './useKnocker'
 import '../client.css'
@@ -18,12 +18,10 @@ export function KnockerPage() {
 		isPending,
 		checking
 	} = useKnocker()
-	const [light, setLight] = useState(
-		() => getCookie('knocker_theme') === 'light'
-	)
+	const [light, setLight] = useState(getLightTheme)
 	function toggleTheme() {
 		setLight(!light)
-		setCookie('knocker_theme', light ? 'dark' : 'light', 365)
+		setLightTheme(!light)
 	}
 	const [editing, setEditing] = useState(false)
 	function submit(session: KnockerSession) {

@@ -303,6 +303,31 @@
 					enabled on the service itself.
 				</p>
 			</details>
+			<details id="web">
+				<summary><h3>How do I use Knocker Web?</h3></summary>
+				<p>
+					<a href="#root">Open the web client</a>, select
+					<strong>Set up a server</strong> and enter your Knocker server URL.
+					Paste your API key into <strong>API token</strong>. Leave the IP
+					field blank for your current address and choose
+					<strong>Save and knock</strong>.
+				</p>
+				<p>
+					Knocker Web saves your last successful connection, including the
+					API key, in your browser’s local storage. The browser won’t attach
+					it to page requests as a cookie. Scripts on the site can still read
+					the key, so use a trusted device and site or
+					<a href="https://github.com/FarisZR/knocker-web"
+						>host Knocker Web yourself</a
+					>. Clear site data to remove the saved connection.
+				</p>
+				<p>
+					To see the time left without renewing, use a saved v2 connection
+					with <strong>Auto-knock on page load</strong> off and select
+					<strong>Check current IP</strong>. This checks only your current
+					IP’s dynamic grant. <strong>Renew</strong> sends a new knock.
+				</p>
+			</details>
 			<details id="install">
 				<summary><h3>What do I need to run Knocker?</h3></summary>
 				<p>

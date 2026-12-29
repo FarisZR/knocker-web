@@ -74,3 +74,52 @@ test('self-hosted client reloads using status and preserves explicit auto-knock'
 	await expect(page.getByText(/success/i)).toBeVisible()
 	expect(requests).toEqual(['POST', 'GET', 'POST'])
 })
+
+test('migrates only Knocker cookies and keeps the key out of reload requests', async ({
+	baseURL,
+	context,
+	page
+}) => {
+	const session = {
+		endpoint: 'https://knocker.example.com/knock',
+		token: 'test-token-123',
+		ttl: 1800,
+		ip: null
+	}
+	const url = new URL('/', baseURL).href
+	await context.addCookies([
+		{
+			name: 'knocker_session',
+			value: encodeURIComponent(JSON.stringify(session)),
+			url
+		},
+		{name: 'knocker_auto_knock', value: '1', url},
+		{name: 'knocker_theme', value: 'light', url},
+		{name: 'other_app', value: 'keep', url}
+	])
+
+	await page.goto('/')
+	await expect(page.getByText('Success! Access granted')).toBeVisible()
+	await expect(page.getByRole('switch')).toBeChecked()
+	await expect(page.getByRole('button', {name: 'Light theme'})).toHaveAttribute(
+		'aria-pressed',
+		'true'
+	)
+	expect(
+		await page.evaluate(() => ({
+			session: JSON.parse(localStorage.getItem('knocker_session') ?? 'null'),
+			auto: localStorage.getItem('knocker_auto_knock'),
+			theme: localStorage.getItem('knocker_theme')
+		}))
+	).toEqual({session, auto: '1', theme: 'light'})
+	expect((await context.cookies(url)).map(cookie => cookie.name)).toEqual([
+		'other_app'
+	])
+
+	await page.getByRole('switch').uncheck()
+	const reload = await page.reload()
+	expect(await reload?.request().headerValue('cookie')).toBe('other_app=keep')
+	await expect(page.getByText('No active grant')).toBeVisible()
+	await expect(page.getByRole('switch')).not.toBeChecked()
+	await expect(page.getByText(session.endpoint)).toBeVisible()
+})

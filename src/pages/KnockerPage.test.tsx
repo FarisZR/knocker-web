@@ -2,7 +2,7 @@ import {HttpResponse, http} from 'msw'
 import {vi} from 'vitest'
 import {server} from '../mocks/server'
 import {queryClient, render, screen, waitFor} from '../test-utils'
-import {setAutoKnock} from '../utils/cookie'
+import {setAutoKnock} from '../utils/preferences'
 import {clearSession, loadSession, saveSession} from '../utils/sessionStorage'
 import {KnockerPage} from './KnockerPage'
 
@@ -74,7 +74,7 @@ describe('KnockerPage', () => {
 		})
 	})
 
-	it('saves inputs to cookie on successful knock', async () => {
+	it('saves inputs to localStorage on successful knock', async () => {
 		const {user} = render(<KnockerPage />)
 		await user.click(screen.getByRole('button', {name: 'Settings'}))
 
@@ -90,6 +90,7 @@ describe('KnockerPage', () => {
 			expect(screen.getByText(/success/i)).toBeInTheDocument()
 		})
 
+		expect(document.cookie).not.toContain('knocker_session=')
 		const session = loadSession()
 		expect(session?.endpoint).toBe('https://example.com')
 		expect(session?.token).toBe('test-token-123')
@@ -115,7 +116,7 @@ describe('KnockerPage', () => {
 		expect(screen.getByLabelText(/ip.*cidr/i)).toHaveValue('10.0.0.1')
 	})
 
-	it('automatically knocks on mount when autoKnock cookie is enabled', async () => {
+	it('automatically knocks on mount when auto-knock is enabled', async () => {
 		saveSession({
 			endpoint: 'https://example.com',
 			token: 'test-token-123',
@@ -123,7 +124,6 @@ describe('KnockerPage', () => {
 			ip: null
 		})
 
-		// Use cookie-based auto-knock in tests
 		setAutoKnock(true)
 		render(<KnockerPage />)
 
@@ -164,7 +164,7 @@ describe('KnockerPage', () => {
 		})
 	})
 
-	it('toggles auto-knock cookie when switch is clicked', async () => {
+	it('persists auto-knock changes in localStorage', async () => {
 		saveSession({
 			endpoint: 'https://example.com',
 			token: 'test-token-123',
@@ -172,7 +172,6 @@ describe('KnockerPage', () => {
 			ip: null
 		})
 
-		// Use cookie-based auto-knock in tests
 		setAutoKnock(true)
 		const {user} = render(<KnockerPage />)
 
@@ -180,14 +179,12 @@ describe('KnockerPage', () => {
 			name: /auto-knock on page load/i
 		})
 
-		// Cookie should be set initially
-		expect(document.cookie.includes('knocker_auto_knock=1')).toBe(true)
+		expect(localStorage.getItem('knocker_auto_knock')).toBe('1')
 		await user.click(toggle)
-		// Toggle should set cookie value to '0' when disabled
-		expect(document.cookie.includes('knocker_auto_knock=0')).toBe(true)
+		expect(localStorage.getItem('knocker_auto_knock')).toBe('0')
 
 		await user.click(toggle)
-		expect(document.cookie.includes('knocker_auto_knock=1')).toBe(true)
+		expect(localStorage.getItem('knocker_auto_knock')).toBe('1')
 	})
 
 	it('shows friendly network error message when fetch fails', async () => {

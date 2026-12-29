@@ -2,7 +2,7 @@ import {useMutation} from '@tanstack/react-query'
 import {useEffect, useState} from 'react'
 import {checkStatus, knock} from '@/api/knocker'
 
-import {getAutoKnock, setAutoKnock} from '@/utils/cookie'
+import {getAutoKnock, setAutoKnock} from '@/utils/preferences'
 import {
 	type KnockerSession,
 	loadSession,
@@ -70,7 +70,8 @@ export function useKnocker() {
 	const [initial] = useState(loadSession)
 	const [profiles, setProfiles] = useState(initial ? [initial] : [])
 
-	const [automatic, setAutomatic] = useState(getAutoKnock)
+	const [autoOnLoad] = useState(getAutoKnock)
+	const [automatic, setAutomatic] = useState(autoOnLoad)
 	const {mutate, error, isPending, variables} = useMutation({
 		mutationFn: requestAccess,
 		onSuccess: (data, request) => {
@@ -92,12 +93,12 @@ export function useKnocker() {
 	// Wait for StrictMode to finish mounting. Do not retry on errors or setting changes.
 	useEffect(() => {
 		if (!(initial?.endpoint && initial.token)) return
-		const action = getAutoKnock() ? 'knock' : 'status'
+		const action = autoOnLoad ? 'knock' : 'status'
 		// /status can only report the caller's IP, never a remote target.
 		if (action === 'status' && initial.ip) return
 		const timer = setTimeout(() => mutate({action, session: initial}), 0)
 		return () => clearTimeout(timer)
-	}, [initial, mutate])
+	}, [initial, autoOnLoad, mutate])
 	function toggle() {
 		setAutoKnock(!automatic)
 		setAutomatic(!automatic)

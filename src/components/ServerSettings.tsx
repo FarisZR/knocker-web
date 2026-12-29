@@ -37,7 +37,10 @@ export function ServerSettings({
 			ref={dialog}
 		>
 			<h2>Server settings</h2>
-			<p>The last successful connection is saved in this browser.</p>
+			<p>
+				This browser saves your last successful connection, including the API
+				key. Only use a device and site you trust.
+			</p>
 			{profiles.length > 0 && (
 				<label>
 					Server

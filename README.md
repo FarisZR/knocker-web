@@ -38,7 +38,9 @@ The project homepage and PR previews use `pnpm build --mode site`. This adds the
 2. Optionally enter a TTL in seconds or an IP/CIDR. Remote grants require permission on the key.
 3. Choose **Save and knock**. The dial shows the granted duration and warns when the server caps your request. Press **Renew** to extend an active grant.
 
-The browser remembers the last successful connection, including its token, in the existing persistent cookie. Use a trusted device and origin. Clear site data to remove credentials. Other servers used in the same open page are available in Settings until you reload.
+Knocker Web remembers your last successful connection, including the API key, in `localStorage`. The browser does not attach it to page requests as a cookie. The client sends the key to your configured Knocker API for knocks and status checks. Scripts running on the client site can read it, so use a trusted device and origin. Clear site data to remove the saved connection. Other servers used in the same open page are available in Settings until you reload.
+
+On the first visit after upgrading, Knocker Web imports the old connection, auto-knock setting and theme, then expires its three cookies. The initial page request can still carry the old cookies before the client runs. A valid local value takes precedence over a stale cookie. If persistent storage is blocked, the client tries tab storage and otherwise keeps the values only for the open page.
 
 ### Knocker v2
 

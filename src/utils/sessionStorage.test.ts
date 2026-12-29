@@ -1,169 +1,168 @@
 import {clearSession, loadSession, saveSession} from './sessionStorage'
 
-beforeEach(() => {
-	// Clear both session storage mechanisms between tests
-	sessionStorage.clear()
+const key = 'knocker_session'
+const session = {
+	endpoint: 'https://example.com/api/knock',
+	token: 'test+key%/==',
+	ttl: 1800,
+	ip: '2001:db8::/64'
+}
+const json = JSON.stringify(session)
+
+function seedCookie(value = encodeURIComponent(json)) {
+	// biome-ignore lint/suspicious/noDocumentCookie: Reproduce the legacy host-only cookie.
+	document.cookie = `${key}=${value}; path=/; SameSite=Lax`
+}
+
+afterEach(() => {
+	vi.restoreAllMocks()
+	vi.unstubAllGlobals()
 	clearSession()
 })
 
-describe('sessionStorage', () => {
-	describe('saveSession', () => {
-		it('saves session to cookie', () => {
-			const session = {
-				endpoint: 'https://example.com',
-				token: 'test-token',
-				ttl: 3600,
-				ip: '10.0.0.1'
-			}
+it('only saves the connection to localStorage', () => {
+	saveSession(session)
+	expect(localStorage.getItem(key)).toBe(json)
+	expect(sessionStorage.getItem(key)).toBeNull()
+	expect(document.cookie).not.toContain(key)
+	expect(loadSession()).toEqual(session)
+})
 
-			saveSession(session)
+it('migrates the encoded cookie once and leaves unrelated cookies alone', () => {
+	// biome-ignore lint/suspicious/noDocumentCookie: A different app can share the host.
+	document.cookie = 'knocker_session_other=untouched; path=/'
+	seedCookie()
+	expect(loadSession()).toEqual(session)
+	expect(localStorage.getItem(key)).toBe(json)
+	expect(document.cookie).toBe('knocker_session_other=untouched')
+	expect(loadSession()).toEqual(session)
+	// biome-ignore lint/suspicious/noDocumentCookie: Remove the test cookie.
+	document.cookie =
+		'knocker_session_other=; Expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'
+})
 
-			const loaded = loadSession()
-			expect(loaded).toEqual(session)
-		})
+it('prefers an existing local connection and discards stale copies', () => {
+	const current = {...session, token: 'newer'}
+	localStorage.setItem(key, JSON.stringify(current))
+	seedCookie()
+	sessionStorage.setItem(key, json)
+	expect(loadSession()).toEqual(current)
+	expect(localStorage.getItem(key)).toBe(JSON.stringify(current))
+	expect(document.cookie).not.toContain(key)
+	expect(sessionStorage.getItem(key)).toBeNull()
+})
 
-		it('handles save errors gracefully', () => {
-			const cookieSetter = vi
-				.spyOn(document, 'cookie', 'set')
-				.mockImplementation(() => {
-					throw new Error('Cookie set error')
-				})
+it('recovers from invalid local data using the cookie before the older tab data', () => {
+	localStorage.setItem(key, 'invalid')
+	sessionStorage.setItem(key, JSON.stringify({...session, token: 'older'}))
+	seedCookie()
+	expect(loadSession()).toEqual(session)
+	expect(localStorage.getItem(key)).toBe(json)
+	expect(document.cookie).not.toContain(key)
+	expect(sessionStorage.getItem(key)).toBeNull()
+})
 
-			expect(() =>
-				saveSession({
-					endpoint: 'https://example.com',
-					token: 'test-token',
-					ttl: null,
-					ip: null
-				})
-			).not.toThrow()
+it('replaces an unmigrated cookie when saving a new connection', () => {
+	seedCookie()
+	const current = {...session, ip: null, ttl: null}
+	saveSession(current)
+	expect(document.cookie).not.toContain(key)
+	expect(loadSession()).toEqual(current)
+})
 
-			cookieSetter.mockRestore()
-		})
+it.each([
+	'invalid%json',
+	encodeURIComponent('bad json'),
+	encodeURIComponent('{"token":"partial"}')
+])('removes an invalid cookie without persisting it (%s)', value => {
+	seedCookie(value)
+	expect(loadSession()).toBeNull()
+	expect(document.cookie).not.toContain(key)
+	expect(localStorage.getItem(key)).toBeNull()
+})
+
+it('migrates legacy tab data even if the cookie is corrupt', () => {
+	seedCookie('bad%')
+	sessionStorage.setItem(key, json)
+	expect(loadSession()).toEqual(session)
+	expect(localStorage.getItem(key)).toBe(json)
+	expect(sessionStorage.getItem(key)).toBeNull()
+	expect(document.cookie).not.toContain(key)
+})
+
+it('clears all saved copies independently', () => {
+	seedCookie()
+	localStorage.setItem(key, json)
+	sessionStorage.setItem(key, json)
+	clearSession()
+	expect(document.cookie).not.toContain(key)
+	expect(localStorage.getItem(key)).toBeNull()
+	expect(sessionStorage.getItem(key)).toBeNull()
+	expect(loadSession()).toBeNull()
+})
+
+it('uses tab storage if localStorage cannot accept the cookie', () => {
+	seedCookie()
+	const write = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+		throw new Error('Quota exceeded')
 	})
+	expect(loadSession()).toEqual(session)
+	expect(document.cookie).not.toContain(key)
+	expect(sessionStorage.getItem(key)).toBe(json)
+	write.mockRestore()
+	expect(loadSession()).toEqual(session)
+	expect(localStorage.getItem(key)).toBe(json)
+	expect(sessionStorage.getItem(key)).toBeNull()
+})
 
-	describe('loadSession', () => {
-		it('loads session from cookie when present', () => {
-			const session = {
-				endpoint: 'https://example.com',
-				token: 'test-token',
-				ttl: 3600,
-				ip: '10.0.0.1'
-			}
-
-			saveSession(session)
-
-			const loaded = loadSession()
-			expect(loaded).toEqual(session)
-		})
-
-		it('falls back to sessionStorage when cookie missing', () => {
-			const session = {
-				endpoint: 'https://example.com',
-				token: 'test-token',
-				ttl: 3600,
-				ip: '10.0.0.1'
-			}
-
-			sessionStorage.setItem('knocker_session', JSON.stringify(session))
-
-			const loaded = loadSession()
-			expect(loaded).toEqual(session)
-		})
-
-		it('returns null when no session exists', () => {
-			const loaded = loadSession()
-			expect(loaded).toBeNull()
-		})
-
-		it('loads from sessionStorage when document is undefined (SSR-like)', () => {
-			const session = {
-				endpoint: 'https://example.com',
-				token: 'test-token',
-				ttl: 3600,
-				ip: '10.0.0.1'
-			}
-
-			const originalDoc = globalThis.document
-			try {
-				vi.stubGlobal('document', undefined)
-				sessionStorage.setItem('knocker_session', JSON.stringify(session))
-				const loaded = loadSession()
-				expect(loaded).toEqual(session)
-			} finally {
-				vi.stubGlobal('document', originalDoc)
-			}
-		})
-
-		it('returns null when both document and sessionStorage are undefined', () => {
-			const originalDoc = globalThis.document
-			const originalSS = globalThis.sessionStorage
-			try {
-				vi.stubGlobal('document', undefined)
-				vi.stubGlobal('sessionStorage', undefined)
-				const loaded = loadSession()
-				expect(loaded).toBeNull()
-			} finally {
-				vi.stubGlobal('document', originalDoc)
-				vi.stubGlobal('sessionStorage', originalSS)
-			}
-		})
-
-		it('handles parse errors gracefully (cookie)', () => {
-			// Simulate invalid cookie via setter throwing invalid data on read
-			const getSpy = vi
-				.spyOn(document, 'cookie', 'get')
-				.mockReturnValue('knocker_session=invalid%json')
-
-			const loaded = loadSession()
-			expect(loaded).toBeNull()
-
-			getSpy.mockRestore()
-		})
-
-		it('handles getItem errors gracefully (sessionStorage fallback)', () => {
-			const getItemSpy = vi
-				.spyOn(sessionStorage, 'getItem')
-				.mockImplementation(() => {
-					throw new Error('Storage error')
-				})
-
-			const loaded = loadSession()
-			expect(loaded).toBeNull()
-
-			getItemSpy.mockRestore()
-		})
+it('does not reload an older key after falling back to tab storage', () => {
+	saveSession({...session, token: 'older'})
+	vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+		throw new Error('Quota exceeded')
 	})
+	saveSession(session)
+	expect(loadSession()).toEqual(session)
+	expect(localStorage.getItem(key)).toBeNull()
+	expect(sessionStorage.getItem(key)).toBe(json)
+})
 
-	describe('clearSession', () => {
-		it('removes session from both cookie and sessionStorage', () => {
-			const session = {
-				endpoint: 'https://example.com',
-				token: 'test-token',
-				ttl: 3600,
-				ip: '10.0.0.1'
-			}
+it('still clears legacy storage when localStorage is unavailable', () => {
+	vi.stubGlobal('localStorage', undefined)
+	seedCookie()
+	sessionStorage.setItem(key, json)
+	clearSession()
+	expect(document.cookie).not.toContain(key)
+	expect(sessionStorage.getItem(key)).toBeNull()
+})
 
-			// Seed both storage mechanisms
-			sessionStorage.setItem('knocker_session', JSON.stringify(session))
-			saveSession(session)
+it('keeps working without cookies or tab storage', () => {
+	vi.stubGlobal('document', undefined)
+	vi.stubGlobal('sessionStorage', undefined)
+	saveSession(session)
+	expect(loadSession()).toEqual(session)
+	clearSession()
+	expect(loadSession()).toBeNull()
+})
 
-			clearSession()
+it('returns the migrated connection for this page even if both stores are blocked', () => {
+	vi.stubGlobal('localStorage', undefined)
+	vi.stubGlobal('sessionStorage', undefined)
+	seedCookie()
+	expect(loadSession()).toEqual(session)
+	expect(document.cookie).not.toContain(key)
+	saveSession(session)
+	expect(document.cookie).not.toContain(key)
+	expect(loadSession()).toBeNull()
+	expect(() => clearSession()).not.toThrow()
+})
 
-			expect(sessionStorage.getItem('knocker_session')).toBeNull()
-			expect(loadSession()).toBeNull()
-		})
-
-		it('handles clear errors gracefully', () => {
-			const removeItemSpy = vi
-				.spyOn(sessionStorage, 'removeItem')
-				.mockImplementation(() => {
-					throw new Error('Storage error')
-				})
-
-			expect(() => clearSession()).not.toThrow()
-
-			removeItemSpy.mockRestore()
-		})
+it('returns a local connection even if deleting a stale cookie fails', () => {
+	seedCookie()
+	localStorage.setItem(key, json)
+	vi.spyOn(document, 'cookie', 'set').mockImplementation(() => {
+		throw new Error('Cookies unavailable')
 	})
+	expect(loadSession()).toEqual(session)
+	expect(() => clearSession()).not.toThrow()
+	expect(localStorage.getItem(key)).toBeNull()
 })
