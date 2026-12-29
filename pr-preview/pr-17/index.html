@@ -17,21 +17,21 @@
 		<link rel="apple-touch-icon" href="./apple-touch-icon.png" />
 		<link rel="manifest" href="./manifest.webmanifest" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>Knocker v2 – Temporary IP access for self-hosted services</title>
+		<title>Knocker – Access your self-hosted services without a VPN</title>
 <link rel="canonical" href="https://knocker.fariszr.com/" />
 <meta
 	name="description"
-	content="Knocker is an open-source, self-hosted gateway for temporary IP allowlisting. An authenticated HTTP knock grants temporary access through your firewall or reverse proxy."
+	content="Access your self-hosted services without a VPN or a third-party proxy. Knocker by FarisZR gives your IP temporary access from your phone or browser."
 />
 <meta property="og:url" content="https://knocker.fariszr.com/" />
 <meta property="og:type" content="website" />
 <meta
 	property="og:title"
-	content="Knocker v2 – Temporary IP access for self-hosted services"
+	content="Knocker – Access your self-hosted services without a VPN"
 />
 <meta
 	property="og:description"
-	content="Knocker is an open-source, self-hosted gateway for temporary IP allowlisting. An authenticated HTTP knock grants temporary access through your firewall or reverse proxy."
+	content="Access your self-hosted services without a VPN or a third-party proxy. Knocker by FarisZR gives your IP temporary access from your phone or browser."
 />
 <script type="application/ld+json">
 	{
@@ -40,7 +40,7 @@
 		"@id": "https://knocker.fariszr.com/#knocker",
 		"name": "Knocker",
 		"url": "https://knocker.fariszr.com/",
-		"description": "Knocker is an open-source, self-hosted gateway for temporary IP allowlisting. An authenticated HTTP knock grants temporary access through your firewall or reverse proxy.",
+		"description": "Knocker is open-source access control for self-hosted services. One authenticated HTTP request grants temporary access to the caller’s IP address. Users keep their existing apps and sign-ins without needing a VPN or a third-party proxy.",
 		"codeRepository": "https://github.com/FarisZR/knocker",
 		"license": "https://www.apache.org/licenses/LICENSE-2.0",
 		"author": {
@@ -71,12 +71,12 @@
 		<main id="about">
 	<section class="intro" id="overview">
 		<div>
-			<div class="kicker">Knocker v2</div>
-			<h1>Your homelab,<br />locked until<br /><em>you knock.</em></h1>
+			<div class="kicker">Knocker v2 by FarisZR</div>
+			<h1>Your apps, <br />one knock <br /><em>away.</em></h1>
 			<p>
-				Knocker is a self-hosted access control service. One authenticated HTTP
-				request gives your IP temporary access through your firewall or reverse
-				proxy.
+				Access your self-hosted services without a VPN or a third-party proxy.
+				Knock from your phone or browser to give your current IP temporary
+				access, then use your usual apps.
 			</p>
 			<a class="pill" href="#clients"
 				>Choose a client
@@ -108,24 +108,25 @@
 				<h2>How Knocker works.</h2>
 				<div class="steps">
 					<button aria-pressed="false">
-						<small>01</small><b>Knock</b
-						><span
-							>Your client sends a POST request to <code>/knock</code> with your
-							API key.</span
-						>
+						<small>01</small><b>Knock once</b>
+						<span>
+							Your client sends one authenticated HTTP request to your
+							Knocker server. The server allows your IP for a limited time.
+						</span>
 					</button>
 					<button aria-pressed="true">
-						<small>02</small><b>Get access</b
-						><span
-							>Knocker allows your IP through for a set time. Open your services
-							as usual.</span
-						>
+						<small>02</small><b>Open your apps</b>
+						<span>
+							Sync files, play a game or check on a coding agent. Your apps
+							connect as usual and keep their own sign-ins.
+						</span>
 					</button>
 					<button aria-pressed="false">
-						<small>03</small><b>Let it expire</b
-						><span
-							>Access ends automatically unless your client renews it.</span
-						>
+						<small>03</small><b>Let access expire</b>
+						<span>
+							Knocker removes your IP from the temporary allowlist when time
+							runs out. Renew if you need longer.
+						</span>
 					</button>
 				</div>
 			</div>
@@ -157,18 +158,18 @@
 	</div>
 	<div class="band modes" id="integrations">
 		<section>
-			<h2>Integrations</h2>
+			<h2>What can I protect?</h2>
 			<div class="pair">
 				<article>
 					<div class="kicker">01 &nbsp; / &nbsp; TCP + UDP</div>
-					<h3>Firewall mode</h3>
+					<h3>Games and server tools</h3>
 					<p>
-						Keep SSH or a game server closed until you knock. Knocker adds a
-						timed firewalld rule for your IP and the ports you choose. This
-						works without a reverse proxy.
+						Let friends join your game for the evening or connect to a
+						development box over SSH. In firewall mode, Knocker adds timed
+						rules for the ports you choose on the host.
 					</p>
 					<a href="https://github.com/FarisZR/knocker#firewalld-integration"
-						>Set up firewalld
+						>Set up firewall access
 						<svg
 							aria-hidden="true"
 							viewBox="0 0 24 24"
@@ -183,12 +184,11 @@
 				</article>
 				<article>
 					<div class="kicker">02 &nbsp; / &nbsp; HTTP</div>
-					<h3>Reverse proxy mode</h3>
+					<h3>Web apps and APIs</h3>
 					<p>
-						Protect a web app without changing firewall rules. Your proxy asks
-						<code>GET /verify</code> before forwarding a request. Examples
-						include Caddy, Traefik and Nginx with its
-						<code>auth_request</code> module.
+						Use the Nextcloud app on your phone or open a remote coding
+						agent’s dashboard. In reverse proxy mode, your proxy checks the
+						IP with Knocker before forwarding each request.
 					</p>
 					<a
 						href="https://github.com/FarisZR/knocker#use-knocker-with-a-reverse-proxy"
@@ -209,7 +209,7 @@
 		</section>
 	</div>
 	<section class="clients" id="clients">
-		<h2>Choose your<br /><em>Knocker client.</em></h2>
+		<h2>Choose your <br /><em>Knocker client.</em></h2>
 		<div class="rows">
 			<a
 				href="https://play.google.com/store/apps/details?id=com.fariszr.knocker"
@@ -228,7 +228,7 @@
 						/></svg></i
 				><b>Android</b
 				><span
-					>Renew access in the background, even when you switch from Wi-Fi to
+					>Turn on auto-renew to keep access when you switch from Wi-Fi to
 					mobile data.</span
 				><svg
 					aria-hidden="true"
@@ -256,7 +256,7 @@
 							d="M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20M2 12h20M12 2q-8 10 0 20 8-10 0-20"
 						/></svg></i
 				><b>Web</b
-				><span>Knock from your browser or set it to knock on page load.</span
+				><span>Knock, check the time left or renew from your browser.</span
 				><svg
 					aria-hidden="true"
 					viewBox="0 0 24 24"
@@ -325,31 +325,78 @@
 		</div>
 	</section>
 	<section class="faq" id="faq">
-		<h2>Before you<br /><em>set up.</em></h2>
+		<h2>Before you <br /><em>set up.</em></h2>
 		<div>
 			<details id="vpn" open>
-				<summary><h3>Do I need a VPN to use Knocker?</h3></summary>
+				<summary><h3>When can I use Knocker instead of a VPN?</h3></summary>
 				<p>
-					No. Knocker temporarily allows traffic from your IP address. It
-					doesn’t create an encrypted tunnel or make an unreachable server
-					reachable. Use HTTPS for web traffic and keep your usual sign-in
-					protections.
+					Use Knocker for access control when you can already reach your
+					self-hosted services. Keep HTTPS and your usual sign-ins.
+					Knocker can’t bring an unreachable server online. If you need a
+					private route to a server behind NAT, a VPN such as Tailscale or a
+					tunnel may be a better fit.
+				</p>
+			</details>
+			<details id="privacy">
+				<summary><h3>Can I keep my app traffic off Cloudflare?</h3></summary>
+				<p>
+					Yes. Your HTTPS connection can end on a server you control. When
+					you upload a photo, your own reverse proxy asks Knocker if your IP
+					is allowed, then forwards the photo to Nextcloud. Knocker doesn’t
+					relay the file. No third party needs to decrypt the upload.
+				</p>
+				<p>
+					If you use Cloudflare’s web proxy, Cloudflare terminates HTTPS
+					and can read content that your app hasn’t separately encrypted.
+					Adding Knocker won’t change that route. You can still use
+					<a href="https://developers.cloudflare.com/dns/proxy-status/"
+						>Cloudflare for DNS only</a
+					> and connect directly to your server.
+				</p>
+			</details>
+			<details id="knock">
+				<summary><h3>What does a knock do?</h3></summary>
+				<p>
+					A knock is an authenticated HTTP request (<code>POST /knock</code>).
+					Your server adds your current IP to a temporary allowlist for the
+					services you’ve configured. The API key sets the maximum duration.
+					You can request a shorter time when you knock.
+				</p>
+			</details>
+			<details id="shared-ip">
+				<summary><h3>Can I knock on my phone and use another device?</h3></summary>
+				<p>
+					Yes, if both devices reach your server from the same public IP.
+					For example, knock from your phone on the same Wi-Fi as your TV,
+					then open your usual media app. Anyone sharing that public IP can
+					pass the same check, so keep authentication enabled on each service.
+				</p>
+			</details>
+			<details id="agents">
+				<summary><h3>Can I use Knocker with a self-hosted AI agent?</h3></summary>
+				<p>
+					You can put an IP check in front of an authenticated dashboard
+					for your coding agents. Knock from your phone, open the dashboard
+					and sign in as usual. Keep device pairing, user permissions and
+					approval prompts in place, especially for agents that can run
+					commands or edit files.
 				</p>
 			</details>
 			<details id="standalone">
-				<summary><h3>Do I need a reverse proxy?</h3></summary>
+				<summary><h3>Do I need a specific reverse proxy or firewall?</h3></summary>
 				<p>
-					No. Run Knocker in firewall mode with firewalld on the host that
-					filters your traffic. Your client needs to reach Knocker’s HTTP
-					endpoint to send the knock. The protected service can use TCP or UDP.
+					Choose the integration that fits your service. For HTTP, a reverse
+					proxy can call <code>GET /verify</code> with the client IP. Examples
+					include Nginx with <code>auth_request</code>, Traefik and Caddy.
+					This works without firewalld. For TCP or UDP ports on the host,
+					Knocker supports firewalld without a reverse proxy.
 				</p>
 			</details>
 			<details id="firewall">
-				<summary><h3>Can I use Knocker for SSH or a game server?</h3></summary>
+				<summary><h3>Does firewall mode cover ports published by Docker?</h3></summary>
 				<p>
-					Yes. The firewalld integration can grant temporary access to TCP or
-					UDP ports. It does <strong>not</strong> protect ports published
-					directly by Docker.
+					No. The firewalld integration protects selected host ports.
+					Ports published directly by Docker are outside its scope.
 					<a href="https://github.com/FarisZR/knocker#firewalld-integration"
 						>Check the firewall requirements</a
 					>
@@ -365,12 +412,14 @@
 					knock again from the new network.
 				</p>
 			</details>
-			<details id="shared-ip">
-				<summary><h3>Does access apply to just my device?</h3></summary>
+			<details id="mobile">
+				<summary><h3>What has to stay running on my phone?</h3></summary>
 				<p>
-					Knocker checks the source IP. Other devices sharing that public IP can
-					also pass the IP check while access is active. Keep authentication
-					enabled on the service itself.
+					After a manual knock you can close Knocker. Your server keeps
+					track of the time left, so your phone doesn’t need to maintain a
+					VPN connection. On Android, optional auto-renew runs in the
+					background and knocks again before access expires or when your
+					public IP changes.
 				</p>
 			</details>
 			<details id="web">
@@ -399,14 +448,13 @@
 				</p>
 			</details>
 			<details id="install">
-				<summary><h3>What do I need to run Knocker?</h3></summary>
+				<summary><h3>What does it cost to self-host Knocker?</h3></summary>
 				<p>
-					Start with Docker Compose and a configured Knocker server. Give your
-					client the server URL and an API key. The server is available under
-					the
+					The open-source Knocker server costs $0 in license fees under the
 					<a href="https://github.com/FarisZR/knocker/blob/HEAD/LICENSE"
 						>Apache 2.0 license</a
-					>.
+					>. You provide hosting and a reachable HTTPS endpoint. Deploy with
+					Docker Compose and configure an API key for your client.
 					<a href="https://github.com/FarisZR/knocker#deployment"
 						>Deployment guide</a
 					>
@@ -419,8 +467,8 @@
 			<div>
 				<h2>Set up your server.</h2>
 				<p>
-					Deploy Knocker with Docker Compose, then configure firewalld or
-					connect your reverse proxy.
+					Deploy Knocker with Docker Compose, then choose where to check
+					access for your services.
 				</p>
 			</div>
 			<a class="pill" href="https://github.com/FarisZR/knocker#deployment"
