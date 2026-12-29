@@ -19,7 +19,7 @@ if [[ -z "$site" ]]; then
 
     # Site-only changes arrive from another repository. Skip unchanged scheduled builds.
     if [[ ${GITHUB_EVENT_NAME:-} == schedule ]]; then
-        git fetch --quiet --depth 1 origin gh-pages
+        git fetch --quiet --depth 1 origin cloudflare-pages
         if git show FETCH_HEAD:site-revision.txt | cmp -s - "$work/site-revision.txt"; then
             echo "Homepage is current."
             echo "unchanged=true" >> "$GITHUB_OUTPUT"

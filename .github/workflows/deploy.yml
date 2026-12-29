@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Publish website
 
 on:
   push:
@@ -9,8 +9,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 # Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
 # However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
@@ -48,11 +46,13 @@ jobs:
         if: github.repository == 'FarisZR/knocker-web' && steps.build.outputs.unchanged != 'true'
         run: node ./scripts/add-analytics.js dist/index.html
 
-      - name: Deploy to GitHub Pages
+      - name: Publish website
         if: steps.build.outputs.unchanged != 'true'
         uses: JamesIves/github-pages-deploy-action@v4
         with:
-          folder: dist # The folder the action should deploy.
+          # Cloudflare Pages watches this branch. Forks keep their GitHub Pages target.
+          branch: ${{ github.repository == 'FarisZR/knocker-web' && 'cloudflare-pages' || 'gh-pages' }}
+          folder: dist
           force: no
           clean-exclude: |
             pr-preview

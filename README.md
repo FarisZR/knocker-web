@@ -36,7 +36,9 @@ Run `pnpm build` and serve `dist/` over HTTPS. This is the client-only build. Se
 
 For the combined Pages build, run `bash scripts/build-pages.sh ../knocker/site` with a local checkout of Knocker, Bash and jq. Then use `pnpm preview`. The output contains the homepage at `dist/index.html` and the PWA at `dist/web/`. Relative URLs support PR previews and nested installs.
 
-The upstream Pages workflow fetches the homepage from Knocker's `main` branch on deployment and checks for homepage updates every six hours. For a coordinated preview, push a branch of the same name to both repositories. [Publishing guide](https://github.com/FarisZR/knocker/blob/main/docs/website.md). Forks continue to deploy the client alone.
+The [Publish website workflow](.github/workflows/deploy.yml) assembles the site on pushes to `main` and checks for changes to Knocker's homepage every six hours. It publishes the built files to the `cloudflare-pages` branch. Cloudflare Pages automatically deploys that branch to `knocker.fariszr.com`. It needs no Cloudflare token in GitHub Actions.
+
+For a coordinated preview, push a branch of the same name to both repositories. The [PR workflow](.github/workflows/pr-preview.yml) updates `pr-preview/pr-<number>/` on the same publishing branch. See the [publishing guide](https://github.com/FarisZR/knocker/blob/main/docs/website.md). Forks continue to deploy the standalone client to GitHub Pages.
 
 ## Usage
 
