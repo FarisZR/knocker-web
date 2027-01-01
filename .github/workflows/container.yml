@@ -141,4 +141,7 @@ jobs:
           else
             args=(--title "$TAG" --generate-notes)
           fi
+          if [[ "$TAG" == *-* ]]; then
+            args+=(--prerelease)
+          fi
           gh release create "$TAG" "$name.tar.gz" --repo "$GITHUB_REPOSITORY" --verify-tag "${args[@]}"
