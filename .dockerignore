@@ -1,0 +1,11 @@
+.git
+.github
+aeo
+coverage
+dist
+docs
+node_modules
+playwright-report
+test-results
+*.local
+.env*

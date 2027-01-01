@@ -28,7 +28,69 @@ pnpm install
 
 ## Self-hosting
 
-Run `pnpm build` and serve `dist/` over HTTPS. This is the client-only build. Set the server's `cors.allowed_origin` to the origin serving the client. Run `pnpm preview` to try the built files locally. Development mode uses a mock API.
+### Container image
+
+```bash
+docker run -d --name knocker-web -p 8080:8080 ghcr.io/fariszr/knocker-web:v2
+```
+
+The image serves the client over plain HTTP on port 8080 as a non-root user. It has no settings. You enter the server URL and API key in the browser. Put it behind a reverse proxy that handles HTTPS, because browsers block an HTTPS page from calling an HTTP server and the API key should not travel unencrypted.
+
+| Tag | Contents |
+| --- | --- |
+| `latest` | Latest release |
+| `v2` | Latest v2 release |
+| `v2.0.0` | One specific release |
+| `main` | Development build |
+
+Images support `linux/amd64`, `linux/arm64` and `linux/arm/v7`.
+
+#### With the Knocker server
+
+Add the client to the [server's Compose file](https://github.com/FarisZR/knocker/blob/main/docker-compose.yml), on the same network as your proxy:
+
+```yaml
+services:
+  knocker-web:
+    image: ghcr.io/fariszr/knocker-web:v2
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    networks:
+      - caddy_net
+```
+
+Then serve both from one domain. In Caddy:
+
+```caddyfile
+knock.your-domain.com {
+  @api path /knock /status
+  handle @api {
+    request_body {
+      max_size 4KB
+    }
+    reverse_proxy knocker:8000
+  }
+  handle {
+    reverse_proxy knocker-web:8080
+  }
+}
+```
+
+Open `https://knock.your-domain.com` and enter the same address as the server URL. Requests stay on one origin, so CORS does not apply. Do not put the client behind Knocker's own `forward_auth` check, or you will need access before you can knock.
+
+If you give the client its own domain instead, set `cors.allowed_origin` in `knocker.yaml` to that origin, for example `https://knocker-web.your-domain.com`.
+
+### Static files
+
+Download `knocker-web-<version>.tar.gz` from the [latest release](https://github.com/FarisZR/knocker-web/releases/latest), or run `pnpm build` and use `dist/`. Serve the files over HTTPS from any path. Run `pnpm preview` to try a local build. Development mode uses a mock API.
+
+### Releasing
+
+Add `docs/releases/v<version>.md`, with the release title as its first heading, and update the version in `package.json`. After merging, push a `v<version>` tag. The [container workflow](.github/workflows/container.yml) publishes the signed image, then creates the GitHub release.
 
 ### Public website
 
